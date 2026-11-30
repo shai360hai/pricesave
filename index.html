@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הסכם שמירת מחיר</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #e9ebee; color: #111;
+    font-family: "David", "Times New Roman", "Arial Hebrew", Arial, serif;
+    font-size: 15px; line-height: 1.75;
+  }
+  .toolbar {
+    position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; justify-content: center;
+    flex-wrap: wrap; padding: 10px; background: #1f2a44; font-family: Arial, sans-serif;
+  }
+  .toolbar button {
+    border: 0; border-radius: 8px; padding: 10px 16px; font-size: 15px; cursor: pointer;
+    background: #fff; color: #1f2a44; font-weight: 600;
+  }
+  .toolbar button.primary { background: #3b82f6; color: #fff; }
+  .toolbar button.wa, .modal-actions button.wa { background: #25d366; color: #fff; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 50; font-family: Arial, sans-serif; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 14px; padding: 22px; width: min(92vw, 380px); text-align: center; font-size: 16px; line-height: 1.5; }
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .modal-actions button { border: 0; border-radius: 10px; padding: 12px; font-size: 16px; font-weight: 600; cursor: pointer; background: #e5e7eb; }
+  .modal-actions button.primary { background: #3b82f6; color: #fff; }
+  .clause, .whereas > div, .sig-wrap { break-inside: avoid; }
+  .page {
+    max-width: 800px; margin: 18px auto; background: #fff; padding: 48px 56px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.12);
+  }
+  h1 { text-align: center; font-size: 20px; text-decoration: underline; margin: 0 0 22px; }
+  .head { text-align: center; font-weight: bold; }
+  input.f {
+    font: inherit; font-weight: bold; border: 0; border-bottom: 1px solid #000; background: #fffbe6;
+    padding: 0 4px; text-align: center; outline: none; color: #0b2a7a;
+  }
+  input.f:focus { background: #fff3b0; }
+  .w-s { width: 50px; } .w-m { width: 110px; } .w-l { width: 170px; }
+  .parties { display: grid; grid-template-columns: 60px 20px 1fr; row-gap: 2px; margin: 26px 0 8px; }
+  .parties .side { grid-column: 1 / -1; font-weight: bold; margin: 4px 0 14px; }
+  .whereas { display: grid; grid-template-columns: 70px 1fr; column-gap: 14px; row-gap: 14px; margin-top: 18px; }
+  .clause { display: grid; grid-template-columns: 44px 1fr; column-gap: 10px; margin: 10px 0; }
+  .sub { margin-right: 54px; }
+  .u { text-decoration: underline; font-weight: bold; }
+  .sig-wrap { display: flex; justify-content: space-between; gap: 30px; margin-top: 40px; align-items: flex-end; }
+  .sig { flex: 1; text-align: center; }
+  .pad-box { position: relative; border-bottom: 1px solid #000; height: 130px; }
+  canvas { width: 100%; height: 130px; touch-action: none; display: block; background: #f7faff; border: 1px dashed #9bb4e0; border-bottom: 0; cursor: crosshair; }
+  .pad-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8aa0c4; font-family: Arial, sans-serif; font-size: 14px; pointer-events: none; }
+  .clear-btn { margin-top: 6px; font-family: Arial, sans-serif; font-size: 13px; padding: 4px 10px; border: 1px solid #aaa; background: #fff; border-radius: 6px; cursor: pointer; }
+  .sig-name { font-weight: bold; color: #0b2a7a; min-height: 1.6em; }
+  .blank-line { height: 130px; border-bottom: 1px solid #000; }
+  .footer-code { text-align: left; font-size: 12px; margin-top: 40px; }
+  body.pdf-mode .page {
+    width: 794px; height: 1123px; max-width: none; margin: 0 0 20px; padding: 60px 70px;
+    font-size: 14px; line-height: 1.7; box-shadow: none; overflow: hidden;
+  }
+  body.pdf-mode .clear-btn, body.pdf-mode .pad-hint { display: none !important; }
+  body.pdf-mode input.f { background: transparent; color: #000; }
+  body.pdf-mode canvas { background: transparent; border-color: transparent; }
+  body.pdf-mode .sig-name { color: #000; }
+  body.pdf-mode .sig-wrap { flex-direction: row; align-items: flex-end; }
+  body.pdf-mode .whereas { grid-template-columns: 70px 1fr; }
+  @media (max-width: 640px) {
+    .page { padding: 24px 16px; margin: 0; }
+    .sig-wrap { flex-direction: column; align-items: stretch; }
+    .whereas { grid-template-columns: 56px 1fr; }
+  }
+  @media print {
+    body { background: #fff; font-size: 13.5px; }
+    .toolbar, .clear-btn, .pad-hint { display: none !important; }
+    .page { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+    input.f { background: transparent; color: #000; }
+    canvas { background: transparent; border: 0; }
+    .sig-name { color: #000; }
+    .sig-wrap { break-inside: avoid; }
+    .page + .page { break-before: page; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="wa" onclick="prepare('share')">📲 שלח בוואטסאפ</button>
+  <button class="primary" onclick="prepare('save')">💾 שמור כ-PDF</button>
+  <button onclick="window.print()">🖨️ הדפס</button>
+  <button onclick="resetForm()">📄 טופס חדש</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div id="modalMsg">מכין PDF…</div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="page">
+  <h1>הסכם שמירת מחיר</h1>
+
+  <div class="head">
+    תוספת לתנאי הזמנת רכב מספר <input class="f w-l" id="orderNo" inputmode="numeric">
+    מיום <input class="f w-m" id="orderDate" placeholder="dd.mm.yyyy" inputmode="numeric"> (להלן - "ההזמנה")<br>
+    שנערך ונחתם ב<input class="f w-m" id="place" value="חיפה">
+    ביום <input class="f w-s" id="day"> לחודש <input class="f w-m" id="month"> שנת <input class="f w-s" id="year">
+  </div>
+
+  <div class="parties">
+    <div>בין</div><div>:</div>
+    <div><input class="f w-l" id="customer" placeholder="שם המזמין"><br>(להלן: "<b>המזמין</b>")</div>
+    <div class="side">מצד אחד;</div>
+    <div>לבין</div><div>:</div>
+    <div><b>מכשירי תנועה ומכוניות (2004) בע"מ</b><br>(להלן: "<b>היבואן</b>")</div>
+    <div class="side">מצד שני;</div>
+  </div>
+
+  <div class="whereas">
+    <div>הואיל</div><div>והרכב כהגדרתו בהזמנה, קיים במלאי של היבואן;</div>
+    <div>והואיל</div><div>ומחיר הרכב, כולל מע"מ, נכון ליום חתימת הסכם זה, על-פי מחירון מספר 03/2026 וכמפורט בהזמנה כהגדרתה לעיל (להלן: "<b>המחיר המקורי</b>");</div>
+    <div>והואיל</div><div>ומחירו הסופי של הרכב, כהגדרתו בהזמנה, ייקבע על-פי מחירון היבואן שיהיה בתוקף במועד תשלום המחיר הסופי;</div>
+    <div>והואיל</div><div>והמזמין שילם לחברה את המחיר המקורי, במטרה להגן על המחיר המקורי מפני שינויים ועלויות;</div>
+    <div>והואיל</div><div>והיבואן מסכים לקבל מהמזמין את התשלום הנ"ל, על חשבון המחיר הסופי, במטרה לשמור על המחיר המקורי מפני שינויים ועלויות, והכול בכפוף לאמור בהסכם זה להלן;</div>
+  </div>
+
+  <p class="u" style="margin-top:22px">אי לכך, מוסכם ומותנה בזה בין הצדדים כדלקמן:</p>
+
+  <div class="clause"><div>1.</div><div>
+    <div class="clause" style="margin:0"><div>1.1</div><div>המבוא להסכם זה הינו חלק בלתי נפרד הימנו.</div></div>
+    <div class="clause" style="margin:0"><div>1.2</div><div>בכל מקרה של סתירה או חסר בין הוראות הסכם זה לבין הוראות ההזמנה, הוראות הסכם זה תהיינה עדיפות.</div></div>
+  </div></div>
+
+  <div class="clause"><div>2.</div><div>היבואן יישא בעליות שתהיינה במחיר המקורי, אם תהיינה, בתקופה שבין יום תשלום הסכום בהתאם להסכם זה על-ידי המזמין ליבואן לבין יום מסירת הרכב למזמין בפועל (להלן: "<b>יום המסירה</b>").</div></div>
+
+</div>
+
+<div class="page">
+  <div class="clause"><div>3.</div><div>המזמין מסכים מאשר ומצהיר כלהלן:</div></div>
+  <div class="sub">
+    <div class="clause"><div>3.1</div><div><b>בכל מקרה, יישא בעליות מחיר, ככל שיגרמו לעליית המחיר הסופי, בגין הטלת ו/או העלאת שיעורם של תשלומי מכס ו/או מס קנייה (למעט מע"מ) ו/או היטל מטבע (להבדיל מעליית שער גרידא) ו/או כל תשלום חובה אחר שיוטל על-ידי מדינת ישראל</b> (להלן: "<b>היטלי החובה</b>") הנובעים מעסקת רכישת הרכב, וזאת במידה ויוטלו ו/או יועלו בין יום חתימת הסכם זה ליום המסירה.</div></div>
+    <div class="clause"><div>3.2</div><div>כי למרות האמור בסעיף 3 לתנאי ההזמנה בנוגע למועד מסירת הרכב (תנאי ההזמנה מצ"ב להסכם זה), מבקש המזמין בזה, לדחות את יום המסירה, כך שיחול לא לפני 10 בינואר, 2027 ולא יאוחר מיום 31 בינואר, 2027.</div></div>
+    <div class="clause"><div>3.3</div><div>כי ייתכן ותוטלנה מגבלות על-ידי משרד הרישוי, ובהתאם מועד הרישוי עשוי להידחות וכן יום המסירה.</div></div>
+    <div class="clause"><div>3.4</div><div>כי קבוצת הרישוי וסכום אגרת הרישוי אינם סופיים והם עשויים להשתנות בינואר 2026, הכל בהתאם למחירון שיפרסם משרד הרישוי בינואר 2026 או בסמוך לכך. המזמין יישא במלוא עלות אגרת הרישוי כפי שתעודכן כאמור.</div></div>
+    <div class="clause"><div>3.5</div><div>כי דרגת זיהום האוויר שתצוין ברישיון הרכב עשויה להשתנות בהתאם לעדכונים שיחולו בתקנות אוויר נקי (זיהום אוויר מכלי רכב) ויהיו תקפים במועד הנפקת רישיון הרכב.</div></div>
+    <div class="clause"><div>3.6</div><div>כי דרגת הבטיחות המפורסמת ביחס לרכב עשויה להשתנות בעקבות שינויים בנהלי משרד התחבורה ביחס לניקוד הניתן למערכות הבטיחות המותקנות ברכב.</div></div>
+  </div>
+
+  <div class="clause"><div>4.</div><div>במידה והיטלי החובה או אחד מהם יבוטלו ו/או יוקטן שיעורם בתקופה האמורה ואם יגרמו לירידת המחיר הסופי, יקבל המזמין החזר בהתאם להפרש בין שיעור היטל החובה ששולם לבין שיעורו ביום שחרור הרכב מהמכס, ולגבי מע"מ בלבד - בהתאם לשיעור המע"מ ביום המסירה.</div></div>
+  <div class="clause"><div>5.</div><div>כל תשלום שיוטל על המזמין כאמור בסעיף 3.1 לעיל, ישולם על ידו ליבואן במזומן עד ולא יאוחר מיום המסירה, והתשלום כאמור יהווה תנאי למסירת הרכב למזמין.</div></div>
+  <div class="clause"><div>6.</div><div>כל החזר בהתאם להוראות סעיף 3.1 לעיל יוחזר על-ידי היבואן למזמין תוך 10 ימים מיום המסירה. אם תשלום החובה שעל היבואן להחזיר למזמין כבר שולם לרשויות המס, יוחזר התשלום תוך 10 ימים ממועד החזרת התשלום ליבואן על-ידי רשויות המס.</div></div>
+  <div class="clause"><div>7.</div><div>הסכם זה בתוקף למזמין אשר שילם את המחיר המקורי עד ליום 15.12.2026.</div></div>
+
+  <p style="text-align:center; margin-top:30px; font-weight:bold">ולראיה באו הצדדים על החתום:</p>
+
+  <div class="sig-wrap">
+    <div class="sig">
+      <div class="sig-name" id="customerEcho"></div>
+      <div class="pad-box">
+        <canvas id="pad"></canvas>
+        <div class="pad-hint" id="hint">✍️ חתום כאן</div>
+      </div>
+      <div><b>המזמין</b></div>
+      <button class="clear-btn" onclick="clearPad()">נקה חתימה</button>
+    </div>
+    <div class="sig">
+      <div class="sig-name"></div>
+      <div class="blank-line"></div>
+      <div><b>מכשירי תנועה ומכוניות (2004) בע"מ</b></div>
+    </div>
+  </div>
+
+  <div class="footer-code">G25975</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+  const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+  const $ = id => document.getElementById(id);
+
+  function fillDate() {
+    const d = new Date();
+    $("day").value = d.getDate();
+    $("month").value = MONTHS[d.getMonth()];
+    $("year").value = d.getFullYear();
+  }
+
+  $("customer").addEventListener("input", e => $("customerEcho").textContent = e.target.value);
+
+  // Signature pad
+  const canvas = $("pad"), ctx = canvas.getContext("2d");
+  let drawing = false, hasInk = false, last = null;
+
+  function sizeCanvas() {
+    const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const saved = hasInk ? canvas.toDataURL() : null;
+    canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0b1f5c";
+    if (saved) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, r.width, r.height); img.src = saved; }
+  }
+  function pos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+  canvas.addEventListener("pointerdown", e => {
+    drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId);
+    hasInk = true; $("hint").style.display = "none";
+    ctx.beginPath(); ctx.arc(last.x, last.y, 1.1, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y);
+    ctx.quadraticCurveTo(last.x, last.y, (last.x + p.x) / 2, (last.y + p.y) / 2);
+    ctx.lineTo(p.x, p.y); ctx.stroke(); last = p;
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => canvas.addEventListener(ev, () => drawing = false));
+
+  function clearPad() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasInk = false; $("hint").style.display = "flex";
+  }
+
+  function resetForm() {
+    if (!confirm("לנקות את כל הפרטים ולהתחיל טופס חדש?")) return;
+    ["orderNo", "orderDate", "customer"].forEach(id => $(id).value = "");
+    $("customerEcho").textContent = "";
+    fillDate(); clearPad();
+  }
+
+  // ---- PDF + WhatsApp ----
+  let pdfFile = null;
+
+  function fileName() {
+    const name = $("customer").value.trim() || "מזמין";
+    const date = `${$("day").value}.${MONTHS.indexOf($("month").value) + 1 || $("month").value}.${$("year").value}`;
+    return `הסכם שמירת מחיר - ${name} - ${date}.pdf`.replace(/[\\/:*?"<>|]/g, "-");
+  }
+
+  function modal(msg, buttons) {
+    $("modalMsg").innerHTML = msg;
+    const box = $("modalActions"); box.innerHTML = "";
+    (buttons || []).forEach(b => {
+      const el = document.createElement("button");
+      el.textContent = b.text; if (b.cls) el.className = b.cls; el.onclick = b.onClick;
+      box.appendChild(el);
+    });
+    $("modal").classList.add("open");
+  }
+  const closeModal = () => $("modal").classList.remove("open");
+
+  async function buildPdf() {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+    const scrollY = window.scrollY;
+    // swap the signature canvas for an image so it is captured reliably
+    const sigImg = document.createElement("img");
+    sigImg.src = canvas.toDataURL("image/png");
+    sigImg.style.cssText = "width:100%;height:130px;display:block;object-fit:contain";
+    await sigImg.decode().catch(() => {});
+    canvas.style.display = "none";
+    canvas.after(sigImg);
+    document.body.classList.add("pdf-mode");
+    try {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const pages = document.querySelectorAll(".page");
+      for (let i = 0; i < pages.length; i++) {
+        const img = await htmlToImage.toJpeg(pages[i], { quality: 0.92, pixelRatio: 2, backgroundColor: "#ffffff" });
+        if (i > 0) pdf.addPage();
+        pdf.addImage(img, "JPEG", 0, 0, 210, 297);
+      }
+    } finally {
+      document.body.classList.remove("pdf-mode");
+      sigImg.remove();
+      canvas.style.display = "";
+      window.scrollTo(0, scrollY);
+    }
+    return new File([pdf.output("blob")], fileName(), { type: "application/pdf" });
+  }
+
+  function download(file) {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a"); a.href = url; a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function shareWhatsApp() {
+    const text = `שלום ${$("customer").value.trim()}, מצורף הסכם שמירת מחיר חתום.`;
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      try {
+        // the share sheet opens: choose WhatsApp, then the contact
+        await navigator.share({ files: [pdfFile], title: "הסכם שמירת מחיר", text });
+        closeModal();
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") { closeModal(); return; }
+      }
+    }
+    // fallback (computer / unsupported browser): download the PDF and open WhatsApp to pick a contact
+    download(pdfFile);
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    modal("ה-PDF ירד למכשיר ווואטסאפ נפתח.<br>בחר איש קשר וצרף את הקובץ (📎).", [{ text: "סגור", onClick: closeModal }]);
+  }
+
+  async function prepare(mode) {
+    if (!$("customer").value.trim()) { alert("נא למלא את שם המזמין"); $("customer").focus(); return; }
+    if (!hasInk && !confirm("המזמין עדיין לא חתם. להמשיך בכל זאת?")) return;
+    if (typeof htmlToImage === "undefined" || !window.jspdf) { alert("ספריית ה-PDF לא נטענה. בדוק חיבור לאינטרנט ונסה שוב."); return; }
+    modal("מכין PDF…");
+    try {
+      pdfFile = await buildPdf();
+    } catch (e) {
+      modal("שגיאה ביצירת ה-PDF: " + e.message, [{ text: "סגור", onClick: closeModal }]);
+      return;
+    }
+    if (mode === "save") {
+      download(pdfFile);
+      modal("ה-PDF נשמר ✔", [
+        { text: "📲 שלח גם בוואטסאפ", cls: "wa", onClick: shareWhatsApp },
+        { text: "סגור", onClick: closeModal }
+      ]);
+    } else {
+      // a second tap is needed: browsers only open the share menu right after a tap
+      modal("ה-PDF מוכן ✔", [
+        { text: "📲 שלח בוואטסאפ", cls: "wa", onClick: shareWhatsApp },
+        { text: "💾 שמור למכשיר", cls: "primary", onClick: () => { download(pdfFile); closeModal(); } },
+        { text: "ביטול", onClick: closeModal }
+      ]);
+    }
+  }
+
+  window.addEventListener("resize", sizeCanvas);
+  fillDate(); sizeCanvas();
+</script>
+</body>
+</html>
